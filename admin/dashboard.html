@@ -1,0 +1,1117 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Admin Dashboard</title>
+    <link rel="icon"
+        href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>⚙️</text></svg>">
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap');
+
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Inter', sans-serif;
+            background: #0a0a0f;
+            color: #fff;
+            min-height: 100vh;
+        }
+
+        /* ── Top bar ─────────────────────────── */
+        .topbar {
+            background: rgba(15, 15, 22, 0.95);
+            border-bottom: 1px solid rgba(255, 255, 255, 0.06);
+            padding: 16px 28px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            backdrop-filter: blur(20px);
+            position: sticky;
+            top: 0;
+            z-index: 100;
+        }
+
+        .topbar-left {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+        }
+
+        .topbar-left .icon {
+            width: 40px;
+            height: 40px;
+            background: linear-gradient(135deg, rgba(255, 0, 85, 0.2), rgba(120, 0, 255, 0.2));
+            border-radius: 12px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 18px;
+        }
+
+        .topbar-left h1 {
+            font-size: 18px;
+            font-weight: 700;
+        }
+
+        .topbar-left span {
+            color: #ff0055;
+        }
+
+        .topbar-right {
+            display: flex;
+            align-items: center;
+            gap: 16px;
+        }
+
+        .admin-badge {
+            background: rgba(255, 255, 255, 0.05);
+            padding: 8px 16px;
+            border-radius: 10px;
+            font-size: 13px;
+            color: #888;
+        }
+
+        .admin-badge strong {
+            color: #fff;
+        }
+
+        .logout-btn {
+            background: rgba(255, 50, 50, 0.1);
+            border: 1px solid rgba(255, 50, 50, 0.2);
+            color: #ff5555;
+            padding: 8px 20px;
+            border-radius: 10px;
+            font-size: 13px;
+            font-weight: 600;
+            cursor: pointer;
+            font-family: 'Inter', sans-serif;
+            transition: all 0.3s ease;
+        }
+
+        .logout-btn:hover {
+            background: rgba(255, 50, 50, 0.2);
+            border-color: rgba(255, 50, 50, 0.4);
+        }
+
+        /* ── Main content ────────────────────── */
+        .main {
+            max-width: 800px;
+            margin: 40px auto;
+            padding: 0 24px;
+        }
+
+        /* ── Cards ───────────────────────────── */
+        .card {
+            background: rgba(18, 18, 28, 0.95);
+            border: 1px solid rgba(255, 255, 255, 0.06);
+            border-radius: 20px;
+            padding: 32px;
+            margin-bottom: 24px;
+            backdrop-filter: blur(10px);
+        }
+
+        .card-title {
+            font-size: 16px;
+            font-weight: 700;
+            margin-bottom: 20px;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+
+        .card-title .emoji {
+            font-size: 20px;
+        }
+
+        /* ── Upload zone ─────────────────────── */
+        .upload-zone {
+            border: 2px dashed rgba(255, 0, 85, 0.2);
+            border-radius: 16px;
+            padding: 48px 24px;
+            text-align: center;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            position: relative;
+        }
+
+        .upload-zone:hover,
+        .upload-zone.dragover {
+            border-color: rgba(255, 0, 85, 0.5);
+            background: rgba(255, 0, 85, 0.03);
+        }
+
+        .upload-zone .upload-icon {
+            font-size: 48px;
+            margin-bottom: 16px;
+        }
+
+        .upload-zone h3 {
+            font-size: 16px;
+            font-weight: 600;
+            margin-bottom: 8px;
+        }
+
+        .upload-zone p {
+            color: #666;
+            font-size: 13px;
+        }
+
+        .upload-zone input[type="file"] {
+            position: absolute;
+            inset: 0;
+            opacity: 0;
+            cursor: pointer;
+        }
+
+        /* ── Progress bar ────────────────────── */
+        .progress-container {
+            display: none;
+            margin-top: 24px;
+        }
+
+        .progress-container.show {
+            display: block;
+        }
+
+        .progress-info {
+            display: flex;
+            justify-content: space-between;
+            margin-bottom: 8px;
+            font-size: 13px;
+            color: #888;
+        }
+
+        .progress-bar {
+            width: 100%;
+            height: 8px;
+            background: rgba(255, 255, 255, 0.05);
+            border-radius: 10px;
+            overflow: hidden;
+        }
+
+        .progress-fill {
+            height: 100%;
+            background: linear-gradient(90deg, #ff0055, #ff4400);
+            border-radius: 10px;
+            width: 0%;
+            transition: width 0.3s ease;
+        }
+
+        /* ── APK info card ───────────────────── */
+        .apk-info {
+            display: none;
+        }
+
+        .apk-info.show {
+            display: block;
+        }
+
+        .apk-details {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 16px;
+        }
+
+        .detail-item {
+            background: rgba(255, 255, 255, 0.03);
+            padding: 16px;
+            border-radius: 12px;
+            border: 1px solid rgba(255, 255, 255, 0.04);
+        }
+
+        .detail-item .detail-label {
+            color: #666;
+            font-size: 11px;
+            text-transform: uppercase;
+            letter-spacing: 1px;
+            margin-bottom: 6px;
+        }
+
+        .detail-item .detail-value {
+            font-size: 15px;
+            font-weight: 600;
+            word-break: break-all;
+        }
+
+        .apk-actions {
+            display: flex;
+            gap: 12px;
+            margin-top: 20px;
+        }
+
+        .btn {
+            padding: 12px 24px;
+            border-radius: 10px;
+            font-size: 13px;
+            font-weight: 600;
+            cursor: pointer;
+            font-family: 'Inter', sans-serif;
+            border: none;
+            transition: all 0.3s ease;
+            text-decoration: none;
+            display: inline-flex;
+            align-items: center;
+            gap: 8px;
+        }
+
+        .btn-primary {
+            background: linear-gradient(135deg, #ff0055, #cc0044);
+            color: #fff;
+        }
+
+        .btn-primary:hover {
+            box-shadow: 0 8px 30px rgba(255, 0, 85, 0.3);
+            transform: translateY(-1px);
+        }
+
+        .btn-danger {
+            background: rgba(255, 50, 50, 0.1);
+            border: 1px solid rgba(255, 50, 50, 0.2);
+            color: #ff5555;
+        }
+
+        .btn-danger:hover {
+            background: rgba(255, 50, 50, 0.2);
+        }
+
+        .btn-outline {
+            background: rgba(255, 255, 255, 0.05);
+            border: 1px solid rgba(255, 255, 255, 0.1);
+            color: #ccc;
+        }
+
+        .btn-outline:hover {
+            background: rgba(255, 255, 255, 0.1);
+        }
+
+        /* ── Download link section ───────────── */
+        .link-box {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            background: rgba(255, 255, 255, 0.03);
+            padding: 14px 18px;
+            border-radius: 12px;
+            border: 1px solid rgba(255, 255, 255, 0.06);
+            margin-top: 16px;
+        }
+
+        .link-box input {
+            flex: 1;
+            background: none;
+            border: none;
+            color: #aaa;
+            font-size: 14px;
+            font-family: 'Inter', monospace;
+            outline: none;
+        }
+
+        .copy-btn {
+            background: rgba(255, 0, 85, 0.1);
+            border: 1px solid rgba(255, 0, 85, 0.2);
+            color: #ff0055;
+            padding: 8px 16px;
+            border-radius: 8px;
+            font-size: 12px;
+            font-weight: 600;
+            cursor: pointer;
+            font-family: 'Inter', sans-serif;
+            transition: all 0.3s;
+            white-space: nowrap;
+        }
+
+        .copy-btn:hover {
+            background: rgba(255, 0, 85, 0.2);
+        }
+
+        /* ── Custom name input ────────────────── */
+        .name-input-row {
+            display: flex;
+            gap: 12px;
+            align-items: stretch;
+        }
+
+        .name-input-row input {
+            flex: 1;
+            padding: 14px 18px;
+            background: rgba(255, 255, 255, 0.04);
+            border: 1px solid rgba(255, 255, 255, 0.08);
+            border-radius: 12px;
+            color: #fff;
+            font-size: 14px;
+            font-family: 'Inter', sans-serif;
+            outline: none;
+            transition: all 0.3s ease;
+        }
+
+        .name-input-row input:focus {
+            border-color: rgba(255, 0, 85, 0.5);
+            background: rgba(255, 0, 85, 0.03);
+            box-shadow: 0 0 20px rgba(255, 0, 85, 0.08);
+        }
+
+        .name-input-row input::placeholder {
+            color: #444;
+        }
+
+        .name-hint {
+            color: #555;
+            font-size: 12px;
+            margin-top: 10px;
+        }
+
+        .name-hint code {
+            color: #ff0055;
+            background: rgba(255, 0, 85, 0.1);
+            padding: 2px 6px;
+            border-radius: 4px;
+            font-size: 11px;
+        }
+
+        .save-name-btn {
+            background: linear-gradient(135deg, #ff0055, #cc0044);
+            color: #fff;
+            padding: 14px 24px;
+            border: none;
+            border-radius: 12px;
+            font-size: 13px;
+            font-weight: 700;
+            cursor: pointer;
+            font-family: 'Inter', sans-serif;
+            transition: all 0.3s ease;
+            white-space: nowrap;
+        }
+
+        .save-name-btn:hover {
+            box-shadow: 0 8px 30px rgba(255, 0, 85, 0.3);
+            transform: translateY(-1px);
+        }
+
+        /* ── No APK state ────────────────────── */
+        .no-apk {
+            text-align: center;
+            padding: 24px;
+            color: #555;
+            font-size: 14px;
+        }
+
+        /* ── APK Library ─────────────────────── */
+        .library-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 20px;
+        }
+
+        .library-header .card-title {
+            margin-bottom: 0;
+        }
+
+        .total-badge {
+            background: rgba(255, 0, 85, 0.1);
+            border: 1px solid rgba(255, 0, 85, 0.2);
+            color: #ff0055;
+            padding: 6px 14px;
+            border-radius: 8px;
+            font-size: 12px;
+            font-weight: 700;
+        }
+
+        .apk-list {
+            display: flex;
+            flex-direction: column;
+            gap: 12px;
+        }
+
+        .apk-item {
+            display: flex;
+            align-items: center;
+            gap: 14px;
+            padding: 16px;
+            background: rgba(255, 255, 255, 0.02);
+            border: 1px solid rgba(255, 255, 255, 0.05);
+            border-radius: 14px;
+            transition: all 0.3s ease;
+        }
+
+        .apk-item:hover {
+            background: rgba(255, 255, 255, 0.04);
+        }
+
+        .apk-item.active {
+            border-color: rgba(0, 200, 100, 0.3);
+            background: rgba(0, 200, 100, 0.03);
+        }
+
+        .apk-item-icon {
+            font-size: 28px;
+            flex-shrink: 0;
+        }
+
+        .apk-item-info {
+            flex: 1;
+            min-width: 0;
+        }
+
+        .apk-item-name {
+            font-size: 14px;
+            font-weight: 600;
+            margin-bottom: 4px;
+            white-space: nowrap;
+            overflow: hidden;
+            text-overflow: ellipsis;
+        }
+
+        .apk-item-meta {
+            font-size: 11px;
+            color: #666;
+        }
+
+        .active-badge {
+            background: rgba(0, 200, 100, 0.15);
+            color: #00c864;
+            padding: 4px 10px;
+            border-radius: 6px;
+            font-size: 10px;
+            font-weight: 700;
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+            white-space: nowrap;
+        }
+
+        .apk-item-actions {
+            display: flex;
+            gap: 8px;
+            flex-shrink: 0;
+        }
+
+        .apk-item-actions button {
+            padding: 7px 12px;
+            border-radius: 8px;
+            font-size: 11px;
+            font-weight: 600;
+            cursor: pointer;
+            font-family: 'Inter', sans-serif;
+            border: none;
+            transition: all 0.2s ease;
+        }
+
+        .btn-select {
+            background: rgba(0, 200, 100, 0.1);
+            border: 1px solid rgba(0, 200, 100, 0.2) !important;
+            color: #00c864;
+        }
+
+        .btn-select:hover {
+            background: rgba(0, 200, 100, 0.2);
+        }
+
+        .btn-del {
+            background: rgba(255, 50, 50, 0.1);
+            border: 1px solid rgba(255, 50, 50, 0.2) !important;
+            color: #ff5555;
+        }
+
+        .btn-del:hover {
+            background: rgba(255, 50, 50, 0.2);
+        }
+
+        .active-download-box {
+            margin-top: 16px;
+            display: flex;
+            gap: 12px;
+            align-items: center;
+        }
+
+        /* ── Analytics ───────────────────────── */
+        .stats-row {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 16px;
+            margin-bottom: 24px;
+        }
+
+        .stat-box {
+            background: rgba(255, 255, 255, 0.03);
+            padding: 20px;
+            border-radius: 14px;
+            border: 1px solid rgba(255, 255, 255, 0.04);
+            text-align: center;
+        }
+
+        .stat-box .stat-num {
+            font-size: 32px;
+            font-weight: 800;
+            background: linear-gradient(135deg, #ff0055, #ff4400);
+            -webkit-background-clip: text;
+            background-clip: text;
+            -webkit-text-fill-color: transparent;
+        }
+
+        .stat-box .stat-label {
+            color: #666;
+            font-size: 12px;
+            margin-top: 4px;
+            text-transform: uppercase;
+            letter-spacing: 1px;
+        }
+
+        .downloads-table-wrap {
+            max-height: 300px;
+            overflow-y: auto;
+            border-radius: 12px;
+            border: 1px solid rgba(255, 255, 255, 0.04);
+        }
+
+        .downloads-table-wrap::-webkit-scrollbar {
+            width: 6px;
+        }
+
+        .downloads-table-wrap::-webkit-scrollbar-track {
+            background: transparent;
+        }
+
+        .downloads-table-wrap::-webkit-scrollbar-thumb {
+            background: rgba(255, 255, 255, 0.1);
+            border-radius: 3px;
+        }
+
+        .downloads-table {
+            width: 100%;
+            border-collapse: collapse;
+            font-size: 12px;
+        }
+
+        .downloads-table th {
+            background: rgba(255, 255, 255, 0.04);
+            color: #888;
+            font-weight: 600;
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+            padding: 12px 16px;
+            text-align: left;
+            position: sticky;
+            top: 0;
+        }
+
+        .downloads-table td {
+            padding: 10px 16px;
+            color: #aaa;
+            border-top: 1px solid rgba(255, 255, 255, 0.03);
+        }
+
+        .downloads-table tr:hover td {
+            background: rgba(255, 255, 255, 0.02);
+        }
+
+        .no-downloads {
+            text-align: center;
+            padding: 32px;
+            color: #444;
+            font-size: 13px;
+        }
+
+        .analytics-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 20px;
+        }
+
+        .analytics-header .card-title {
+            margin-bottom: 0;
+        }
+
+        /* ── Toast ───────────────────────────── */
+        .toast {
+            position: fixed;
+            bottom: 30px;
+            left: 50%;
+            transform: translateX(-50%) translateY(100px);
+            background: rgba(20, 20, 30, 0.95);
+            border: 1px solid rgba(255, 255, 255, 0.1);
+            color: #fff;
+            padding: 14px 28px;
+            border-radius: 14px;
+            font-size: 14px;
+            font-weight: 500;
+            backdrop-filter: blur(20px);
+            transition: transform 0.4s cubic-bezier(0.16, 1, 0.3, 1);
+            z-index: 999;
+        }
+
+        .toast.show {
+            transform: translateX(-50%) translateY(0);
+        }
+
+        .toast.success {
+            border-color: rgba(0, 200, 100, 0.3);
+        }
+
+        .toast.error {
+            border-color: rgba(255, 50, 50, 0.3);
+        }
+
+        @media (max-width: 600px) {
+            .topbar {
+                flex-direction: column;
+                gap: 12px;
+                padding: 14px 20px;
+            }
+
+            .topbar-right {
+                width: 100%;
+                justify-content: space-between;
+            }
+
+            .apk-details {
+                grid-template-columns: 1fr;
+            }
+
+            .apk-actions {
+                flex-direction: column;
+            }
+
+            .card {
+                padding: 24px 20px;
+            }
+        }
+    </style>
+</head>
+
+<body>
+    <!-- TOP BAR -->
+    <div class="topbar">
+        <div class="topbar-left">
+            <div class="icon">⚙️</div>
+            <h1><span>Admin</span> Dashboard</h1>
+        </div>
+        <div class="topbar-right">
+            <div class="admin-badge">Logged in as <strong id="adminName">admin</strong></div>
+            <button class="logout-btn" onclick="logout()">Logout</button>
+        </div>
+    </div>
+
+    <!-- MAIN CONTENT -->
+    <div class="main">
+
+        <!-- Custom Name Card -->
+        <div class="card">
+            <div class="card-title">
+                <span class="emoji">✏️</span> Auto Rename APK
+            </div>
+            <div class="name-input-row">
+                <input type="text" id="customName" placeholder="e.g. MyApp_v2.0" autocomplete="off">
+                <button class="save-name-btn" onclick="saveCustomName()">💾 Save</button>
+            </div>
+            <p class="name-hint">Set a name and uploaded APK will auto-rename to <code
+                    id="namePreview">MyApp_v2.0.apk</code></p>
+        </div>
+
+        <!-- Upload Card -->
+        <div class="card">
+            <div class="card-title">
+                <span class="emoji">📤</span> Upload APK
+            </div>
+            <div class="upload-zone" id="uploadZone">
+                <input type="file" accept=".apk" id="fileInput" onchange="handleFile(this.files[0])">
+                <div class="upload-icon">📱</div>
+                <h3>Drop your APK here or click to browse</h3>
+                <p>Only .apk files accepted • Max 200MB</p>
+            </div>
+            <div class="progress-container" id="progressContainer">
+                <div class="progress-info">
+                    <span id="progressText">Uploading...</span>
+                    <span id="progressPercent">0%</span>
+                </div>
+                <div class="progress-bar">
+                    <div class="progress-fill" id="progressFill"></div>
+                </div>
+            </div>
+        </div>
+
+        <!-- APK Library Card -->
+        <div class="card">
+            <div class="library-header">
+                <div class="card-title">
+                    <span class="emoji">📦</span> APK Library
+                </div>
+                <div class="total-badge" id="totalApks">0 APKs</div>
+            </div>
+
+            <div class="no-apk" id="noApk">
+                No APK uploaded yet. Upload one above to get started.
+            </div>
+
+            <div id="apkLibrary" style="display:none;">
+                <div class="apk-list" id="apkList"></div>
+            </div>
+        </div>
+
+        <!-- Download Analytics Card -->
+        <div class="card">
+            <div class="analytics-header">
+                <div class="card-title">
+                    <span class="emoji">📊</span> Download Analytics
+                </div>
+                <button class="btn btn-danger" onclick="clearDownloads()" style="padding:8px 16px;font-size:11px;">🗑
+                    Clear Logs</button>
+            </div>
+
+            <div class="stats-row">
+                <div class="stat-box">
+                    <div class="stat-num" id="totalDownloads">0</div>
+                    <div class="stat-label">Total Downloads</div>
+                </div>
+                <div class="stat-box">
+                    <div class="stat-num" id="todayDownloads">0</div>
+                    <div class="stat-label">Today</div>
+                </div>
+            </div>
+
+            <div class="downloads-table-wrap">
+                <table class="downloads-table">
+                    <thead>
+                        <tr>
+                            <th>#</th>
+                            <th>IP Address</th>
+                            <th>Device</th>
+                            <th>Time</th>
+                        </tr>
+                    </thead>
+                    <tbody id="downloadsBody">
+                    </tbody>
+                </table>
+                <div class="no-downloads" id="noDownloads">No downloads yet</div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Toast -->
+    <div class="toast" id="toast"></div>
+
+    <script>
+        // ── Init ──────────────────────────────
+        document.addEventListener('DOMContentLoaded', () => {
+            checkSession();
+            loadApkStore();
+            loadCustomName();
+            loadDownloads();
+            setupDragDrop();
+            // Live preview of name
+            document.getElementById('customName').addEventListener('input', (e) => {
+                const val = e.target.value.trim();
+                document.getElementById('namePreview').textContent = val ? val + '.apk' : 'MyApp_v2.0.apk';
+            });
+        });
+
+        // ── Session ───────────────────────────
+        async function checkSession() {
+            try {
+                const res = await fetch('/api/session');
+                const data = await res.json();
+                if (!data.loggedIn) {
+                    window.location.href = '/admin/login';
+                    return;
+                }
+                document.getElementById('adminName').textContent = data.username;
+            } catch {
+                window.location.href = '/admin/login';
+            }
+        }
+
+        async function logout() {
+            await fetch('/api/logout', { method: 'POST' });
+            window.location.href = '/admin/login';
+        }
+
+        // ── APK Store ─────────────────────────
+        let currentStore = null;
+
+        async function loadApkStore() {
+            try {
+                const res = await fetch('/api/apk-info');
+                currentStore = await res.json();
+                renderApkLibrary(currentStore);
+            } catch (err) {
+                console.error('Failed to load APK store:', err);
+            }
+        }
+
+        function renderApkLibrary(store) {
+            const noApk = document.getElementById('noApk');
+            const library = document.getElementById('apkLibrary');
+            const list = document.getElementById('apkList');
+            const totalBadge = document.getElementById('totalApks');
+
+            totalBadge.textContent = store.apks.length + ' APK' + (store.apks.length !== 1 ? 's' : '');
+
+            if (store.apks.length === 0) {
+                noApk.style.display = 'block';
+                library.style.display = 'none';
+                return;
+            }
+
+            noApk.style.display = 'none';
+            library.style.display = 'block';
+
+            // Render APKs in reverse (newest first)
+            const sorted = [...store.apks].reverse();
+            list.innerHTML = sorted.map(apk => {
+                const isActive = apk.id === store.activeId;
+                const downloadName = store.customName ? store.customName + '.apk' : apk.originalName;
+                return `
+                <div class="apk-item ${isActive ? 'active' : ''}">
+                    <div class="apk-item-icon">${isActive ? '✅' : '📱'}</div>
+                    <div class="apk-item-info">
+                        <div class="apk-item-name">${apk.originalName}</div>
+                        <div class="apk-item-meta">
+                            ${formatSize(apk.size)} • ${new Date(apk.uploadedAt).toLocaleString()}
+                            ${isActive ? ' • Downloads as: <strong style="color:#ff0055">' + downloadName + '</strong>' : ''}
+                        </div>
+                    </div>
+                    ${isActive ? '<span class="active-badge">● ACTIVE</span>' : `<button class="btn-select" onclick="setActive('${apk.id}')">Select</button>`}
+                    <div class="apk-item-actions">
+                        <button class="btn-del" onclick="deleteApk('${apk.id}')">🗑</button>
+                    </div>
+                </div>`;
+            }).join('');
+        }
+
+        // ── Upload ────────────────────────────
+        function setupDragDrop() {
+            const zone = document.getElementById('uploadZone');
+
+            zone.addEventListener('dragover', (e) => {
+                e.preventDefault();
+                zone.classList.add('dragover');
+            });
+
+            zone.addEventListener('dragleave', () => {
+                zone.classList.remove('dragover');
+            });
+
+            zone.addEventListener('drop', (e) => {
+                e.preventDefault();
+                zone.classList.remove('dragover');
+                const file = e.dataTransfer.files[0];
+                if (file) handleFile(file);
+            });
+        }
+
+        function handleFile(file) {
+            if (!file) return;
+
+            if (!file.name.toLowerCase().endsWith('.apk')) {
+                showToast('Only .apk files are allowed', 'error');
+                return;
+            }
+
+            uploadFile(file);
+        }
+
+        function uploadFile(file) {
+            const formData = new FormData();
+            formData.append('apk', file);
+            const customName = document.getElementById('customName').value.trim();
+            if (customName) formData.append('customName', customName);
+
+            const xhr = new XMLHttpRequest();
+            const progressContainer = document.getElementById('progressContainer');
+            const progressFill = document.getElementById('progressFill');
+            const progressText = document.getElementById('progressText');
+            const progressPercent = document.getElementById('progressPercent');
+
+            progressContainer.classList.add('show');
+            progressFill.style.width = '0%';
+
+            xhr.upload.addEventListener('progress', (e) => {
+                if (e.lengthComputable) {
+                    const percent = Math.round((e.loaded / e.total) * 100);
+                    progressFill.style.width = percent + '%';
+                    progressPercent.textContent = percent + '%';
+                    progressText.textContent = `Uploading ${file.name}...`;
+                }
+            });
+
+            xhr.addEventListener('load', () => {
+                if (xhr.status === 200) {
+                    const data = JSON.parse(xhr.responseText);
+                    progressText.textContent = 'Upload complete!';
+                    progressFill.style.width = '100%';
+                    showToast('✅ APK uploaded successfully!', 'success');
+
+                    setTimeout(() => {
+                        progressContainer.classList.remove('show');
+                        loadApkStore();
+                    }, 1500);
+                } else {
+                    const err = JSON.parse(xhr.responseText);
+                    showToast('❌ ' + (err.error || 'Upload failed'), 'error');
+                    progressContainer.classList.remove('show');
+                }
+            });
+
+            xhr.addEventListener('error', () => {
+                showToast('❌ Upload failed — network error', 'error');
+                progressContainer.classList.remove('show');
+            });
+
+            xhr.open('POST', '/api/upload-apk');
+            xhr.send(formData);
+        }
+
+        // ── Select / Delete ───────────────────
+        async function setActive(id) {
+            try {
+                const res = await fetch('/api/set-active-apk', {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({ id })
+                });
+                const data = await res.json();
+                if (data.success) {
+                    showToast('✅ APK set as active', 'success');
+                    loadApkStore();
+                }
+            } catch {
+                showToast('❌ Failed to set active', 'error');
+            }
+        }
+
+        async function deleteApk(id) {
+            if (!confirm('Delete this APK?')) return;
+            try {
+                const res = await fetch('/api/delete-apk/' + id, { method: 'DELETE' });
+                const data = await res.json();
+                if (data.success) {
+                    showToast('🗑 APK deleted', 'success');
+                    loadApkStore();
+                }
+            } catch {
+                showToast('❌ Failed to delete', 'error');
+            }
+        }
+
+        // ── Custom Name ───────────────────────
+        async function loadCustomName() {
+            try {
+                const res = await fetch('/api/apk-info');
+                const store = await res.json();
+                if (store.customName) {
+                    document.getElementById('customName').value = store.customName;
+                    document.getElementById('namePreview').textContent = store.customName + '.apk';
+                }
+            } catch { }
+        }
+
+        async function saveCustomName() {
+            const name = document.getElementById('customName').value.trim();
+            if (!name) {
+                showToast('Enter a name first', 'error');
+                return;
+            }
+            try {
+                const res = await fetch('/api/set-apk-name', {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({ customName: name })
+                });
+                const data = await res.json();
+                if (data.success) {
+                    showToast('✅ Name saved! Downloads will use: ' + name + '.apk', 'success');
+                    loadApkStore();
+                }
+            } catch {
+                showToast('❌ Failed to save name', 'error');
+            }
+        }
+
+        // ── Download Analytics ─────────────────
+        async function loadDownloads() {
+            try {
+                const res = await fetch('/api/downloads');
+                const data = await res.json();
+                document.getElementById('totalDownloads').textContent = data.total;
+
+                // Count today's downloads
+                const today = new Date().toDateString();
+                const todayCount = data.downloads.filter(d => new Date(d.timestamp).toDateString() === today).length;
+                document.getElementById('todayDownloads').textContent = todayCount;
+
+                const tbody = document.getElementById('downloadsBody');
+                const noDown = document.getElementById('noDownloads');
+
+                if (data.downloads.length === 0) {
+                    tbody.innerHTML = '';
+                    noDown.style.display = 'block';
+                    return;
+                }
+
+                noDown.style.display = 'none';
+                tbody.innerHTML = data.downloads.slice(0, 100).map((d, i) => {
+                    const device = parseDevice(d.userAgent);
+                    const time = new Date(d.timestamp).toLocaleString();
+                    return `<tr>
+                        <td>${i + 1}</td>
+                        <td>${d.ip}</td>
+                        <td>${device}</td>
+                        <td>${time}</td>
+                    </tr>`;
+                }).join('');
+            } catch (err) {
+                console.error('Failed to load downloads:', err);
+            }
+        }
+
+        function parseDevice(ua) {
+            if (!ua) return 'Unknown';
+            if (ua.includes('Android')) return '📱 Android';
+            if (ua.includes('iPhone')) return '📱 iPhone';
+            if (ua.includes('iPad')) return '📱 iPad';
+            if (ua.includes('Windows')) return '💻 Windows';
+            if (ua.includes('Mac')) return '💻 Mac';
+            if (ua.includes('Linux')) return '🐧 Linux';
+            return '🌐 ' + ua.substring(0, 20);
+        }
+
+        async function clearDownloads() {
+            if (!confirm('Clear all download logs?')) return;
+            try {
+                await fetch('/api/clear-downloads', { method: 'DELETE' });
+                showToast('🗑 Download logs cleared', 'success');
+                loadDownloads();
+            } catch {
+                showToast('❌ Failed to clear', 'error');
+            }
+        }
+
+        // ── Helpers ───────────────────────────
+        function formatSize(bytes) {
+            if (!bytes) return '0 B';
+            const units = ['B', 'KB', 'MB', 'GB'];
+            let i = 0;
+            while (bytes >= 1024 && i < units.length - 1) {
+                bytes /= 1024;
+                i++;
+            }
+            return bytes.toFixed(1) + ' ' + units[i];
+        }
+
+
+        function showToast(msg, type = '') {
+            const toast = document.getElementById('toast');
+            toast.textContent = msg;
+            toast.className = 'toast ' + type + ' show';
+            setTimeout(() => toast.classList.remove('show'), 3000);
+        }
+    </script>
+</body>
+
+</html>
